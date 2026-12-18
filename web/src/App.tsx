@@ -9,6 +9,7 @@ import Workloads from "./pages/Workloads";
 import Experiments from "./pages/Experiments";
 import Runs from "./pages/Runs";
 import Datasets from "./pages/Datasets";
+import Alioth from "./pages/Alioth";
 import Models from "./pages/Models";
 import Scheduler from "./pages/Scheduler";
 import Decisions from "./pages/Decisions";
@@ -36,6 +37,7 @@ export default function App() {
             <Route path="experiments" element={<Experiments />} />
             <Route path="runs" element={<Runs />} />
             <Route path="datasets" element={<Datasets />} />
+            <Route path="alioth" element={<Alioth />} />
             <Route path="models" element={<Models />} />
             <Route path="scheduler" element={<Scheduler />} />
             <Route path="decisions" element={<Decisions />} />
