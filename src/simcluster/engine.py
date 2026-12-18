@@ -24,6 +24,7 @@ import math
 from dataclasses import dataclass, field
 
 import numpy as np
+from .replay import key as replay_key, load_replay
 
 RES = ("cpu", "membw", "cache", "io", "mem", "net")
 
@@ -129,6 +130,7 @@ MICRO_STRESSORS = {"cpu": "stress-cpu@1", "membw": "stress-stream@1", "cache": "
 class Simulator:
     def __init__(self, catalog: dict[str, Profile] | None = None):
         self.cat = catalog or default_catalog()
+        self.replay = load_replay()
 
     # ---- demand and contention -----------------------------------------------------
     def demand(self, key: str, load_frac: float | None = None) -> dict:
@@ -195,6 +197,9 @@ class Simulator:
         p99 = p99_true * math.exp(rng.normal(0, sd))
         if rng.random() < 0.02:                            # occasional outlier (GC pause, noisy host)
             p99 *= rng.uniform(1.05, 1.25)
+        # Only p99 is measured; other percentiles and node signals remain synthetic.
+        if all(lf is None for _, lf in others):
+            p99 = self.replay.get(replay_key(target, node_type, load_frac, [n for n, _ in others]), p99)
         p50 = p99 / (2.6 + 0.8 * rng.random()) * (1.0 + 0.1 * load_frac)
         p90 = p50 + 0.6 * (p99 - p50)
         return {"p50_ms": round(p50, 4), "p90_ms": round(p90, 4), "p99_ms": round(p99, 4)}
