@@ -29,9 +29,9 @@ class SimClusterClient:
         r.raise_for_status()
         return r.json()
 
-    def create_pod(self, workload: str, load_frac: float = 0.6, scheduler: str = PRISM_SCHEDULER, name: str | None = None) -> dict:
+    def create_pod(self, workload: str, load_frac: float = 0.6, scheduler: str = PRISM_SCHEDULER, name: str | None = None, dataset: dict | None = None) -> dict:
         r = self.http.post(f"{self.url}/pods", json={"workload": workload, "load_frac": load_frac,
-                                                    "scheduler_name": scheduler, "name": name})
+                                                    "scheduler_name": scheduler, "name": name, "dataset": dataset})
         if r.status_code >= 400:
             raise ValueError(r.json().get("detail", r.text))
         return r.json()

@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import uuid
+import io
+import pandas as pd
+from pydantic import BaseModel, Field
+from prism_core.external_dataset import parse_csv
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -220,6 +224,34 @@ def create_dataset(body: DatasetIn, db: Session = Depends(get_db), user: User = 
     db.flush()
     audit(db, user, "dataset.create", version)
     enqueue(db, "dataset", {"dataset_id": str(ds.id)}, user, max_attempts=2)
+    return ds
+
+
+class ExternalDatasetIn(BaseModel):
+    version: str = Field(pattern=r"^[a-zA-Z0-9._-]{1,40}$")
+    source: str = Field(min_length=1, max_length=500)
+    csv_text: str = Field(max_length=5_000_000)
+    mapping: dict[str, str] = Field(default_factory=dict)
+
+
+@router.post("/datasets/import", response_model=DatasetOut, status_code=201, tags=["datasets"])
+def import_dataset(body: ExternalDatasetIn, db: Session = Depends(get_db), user: User = Depends(researcher)):
+    if db.scalar(select(Dataset).where(Dataset.version == body.version)):
+        raise HTTPException(409, "dataset version exists")
+    try:
+        df = parse_csv(body.csv_text, body.mapping)
+    except (ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+    buf = io.BytesIO()
+    df.to_parquet(buf, index=False)
+    ds = Dataset(version=body.version, status="ready", experiment_ids=[], row_count=len(df), created_by=user.id,
+                 stats={"source": body.source, "origin": "external_user_supplied", "targets": df.target.value_counts().to_dict(),
+                        "slowdown": {"mean": float(df.slowdown.mean()), "max": float(df.slowdown.max())}})
+    db.add(ds)
+    db.flush()
+    ds.s3_uri = ObjectStore().put_bytes(f"datasets/imports/{ds.id}/runs.parquet", buf.getvalue())
+    audit(db, user, "dataset.import", ds.version, source=body.source)
+    db.flush()
     return ds
 
 

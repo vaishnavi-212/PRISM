@@ -11,7 +11,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from evaluation.cluster_client import cluster_client
-from prism_core import events
+from prism_core import events, training_source
 from prism_core.models import AbTest, Dataset, Evaluation, Model, PlacementOutcome, SchedulingDecision, User, Workload
 from prism_core.settings import get_settings
 from prism_core.storage import ObjectStore
@@ -37,6 +37,12 @@ def train(body: TrainIn, db: Session = Depends(get_db), user: User = Depends(res
     ds = db.get(Dataset, body.dataset_id)
     if ds is None or ds.status != "ready":
         raise HTTPException(422, "dataset not found or not ready")
+    if ds.stats.get("origin") == "sdcbench_proxy":
+        raise HTTPException(422, "Scheduling-only dataset lacks ML features")
+    try:
+        training_source.require_measured(ds.stats)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
     version = (db.scalar(select(func.max(Model.version)).where(Model.family == body.family)) or 0) + 1
     m = Model(family=body.family, name=NAMES[body.family], version=version, dataset_id=ds.id,
               feature_level=body.feature_level, params={"hyperparameters": body.hyperparameters}, created_by=user.id)
@@ -153,14 +159,33 @@ def create_pod(body: PodIn, db: Session = Depends(get_db), user: User = Depends(
     if db.scalar(select(Workload).where(Workload.name == body.workload)) is None:
         raise HTTPException(422, "unknown workload")
     cl = cluster_client()
+    dataset = None
+    if body.dataset_id and body.scheduler == 'prism-scheduler':
+        if not cl.simulated:
+            raise HTTPException(422, 'Dataset scheduling is local simulation only')
+        ds = db.get(Dataset, body.dataset_id)
+        if not ds or ds.status != 'ready' or not ds.s3_uri:
+            raise HTTPException(422, 'Dataset not ready')
+        proxy = ds.stats.get('origin') == 'sdcbench_proxy'
+        if proxy and body.category not in ds.stats.get('categories', []):
+            raise HTTPException(422, 'Select an explicit SDCBench proxy category')
+        df = pd.read_parquet(io.BytesIO(ObjectStore().get_bytes(ds.s3_uri)))
+        cols = ['category','load_frac','mode','ratio'] if proxy else ['target','node_type','load_frac','neighbours','slowdown']
+        if not set(cols).issubset(df.columns):
+            raise HTTPException(422, 'Dataset lacks scheduling columns')
+        df = df[cols]
+        df = df[df.category == body.category] if proxy else df[df.target == body.workload]
+        if len(df)>10000:
+            raise HTTPException(422, 'Too many matching rows')
+        dataset = {'version':ds.version,'category':body.category if proxy else None,'rows':df.to_dict('records')}
     try:
-        pod = cl.create_pod(body.workload, body.load_frac, body.scheduler, body.name)
+        pod = cl.create_pod(body.workload, body.load_frac, body.scheduler, body.name, dataset=dataset) if dataset else cl.create_pod(body.workload, body.load_frac, body.scheduler, body.name)
     except ValueError as e:
         raise HTTPException(409, str(e))
     except Exception as e:
         raise HTTPException(503, f"cluster unavailable: {e}")
     audit(db, user, "cluster.pod_create", pod["name"], workload=body.workload, scheduler=body.scheduler, node=pod.get("node"))
-    if pod.get("status") == "Running" and "@" not in body.workload and cl.simulated:
+    if pod.get("status") == "Running" and "@" not in body.workload and cl.simulated and not dataset:
         enqueue(db, "outcomes", {"pods": [pod["name"]]}, user, max_attempts=2)
     return pod
 
@@ -276,3 +301,36 @@ def overview(db: Session = Depends(get_db), _: User = Depends(viewer)):
         "counts": {k: db.scalar(select(func.count()).select_from(t)) for k, t in
                    (("workloads", Workload), ("models", Model), ("datasets", Dataset), ("decisions", SchedulingDecision))},
     }
+
+
+# Persist research measurements as a scheduling-only dataset.
+from pydantic import BaseModel, Field
+from prism_core.sdcbench import parse_archive
+import base64
+import binascii
+import zipfile
+import io
+import pandas as pd
+
+class ResearchUpload(BaseModel):
+    archive: str = Field(max_length=4000000)
+    version: str = Field(pattern=r"^[a-zA-Z0-9._-]{1,40}$")
+
+@router.post("/research/import")
+def research_import(body: ResearchUpload, db: Session = Depends(get_db), user: User = Depends(researcher)):
+    if db.scalar(select(Dataset).where(Dataset.version == body.version)):
+        raise HTTPException(409, 'dataset version exists')
+    try:
+        scenarios = parse_archive(base64.b64decode(body.archive, validate=True))
+    except (ValueError, UnicodeError, binascii.Error, zipfile.BadZipFile, RuntimeError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+    rows = [{'category': r['category'], 'load_frac': r['load']/100, 'mode': m,
+             'ratio': v['mean']/r['modes']['solo']['mean'], 'mean': v['mean'], 'samples': v['samples']}
+            for r in scenarios for m,v in r['modes'].items()]
+    ds = Dataset(version=body.version, status='ready', experiment_ids=[], row_count=len(rows), created_by=user.id,
+                 stats={'origin':'sdcbench_proxy','source':'SDCBench; scalar mean proxy, units unverified', 'categories':sorted({r['category'] for r in rows})})
+    db.add(ds); db.flush()
+    buf=io.BytesIO(); pd.DataFrame(rows).to_parquet(buf,index=False)
+    ds.s3_uri=ObjectStore().put_bytes(f'datasets/imports/{ds.id}/runs.parquet',buf.getvalue())
+    audit(db,user,'dataset.import',ds.version)
+    return {'id':str(ds.id)}
