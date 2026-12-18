@@ -77,7 +77,7 @@ export default function Models() {
   const models = useQuery({ queryKey: ["models"], queryFn: () => api.get<Model[]>("/models") });
   const lb = useQuery({ queryKey: ["leaderboard", proto], queryFn: () => api.get<{ items: LeaderRow[] }>(`/evaluations/leaderboard?protocol=${proto}`) });
   const ds = useQuery({ queryKey: ["datasets"], queryFn: () => api.get<Dataset[]>("/datasets") });
-  const ready = (ds.data ?? []).filter((d) => d.status === "ready");
+  const ready = (ds.data ?? []).filter((d) => d.status === "ready" && d.stats?.origin !== "sdcbench_proxy");
   const [form, setForm] = useState({ dataset_id: "", feature_level: "full" });
   const train = useMutation({
     mutationFn: (fam: string) => api.post<Model>("/models/train", { ...form, family: fam, dataset_id: form.dataset_id || ready[0]?.id }),
