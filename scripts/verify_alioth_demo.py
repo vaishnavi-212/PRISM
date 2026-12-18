@@ -1,5 +1,6 @@
-from prism_ml.alioth_demo import scenarios, replay
 from prism_ml.alioth import FAMILIES
+from prism_ml.alioth_demo import replay, scenarios
+
 items = scenarios()
 assert items, 'No replay scenarios'
 for family in FAMILIES:

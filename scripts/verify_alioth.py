@@ -1,7 +1,9 @@
 """Run with PYTHONPATH=src python scripts/verify_alioth.py."""
 import numpy as np
 import pandas as pd
+
 from prism_ml import alioth
+
 root = alioth.ROOT
 frame = pd.read_csv(root/'prism_alioth_improved.csv')
 idx = np.load(root/'prism_dataset_split.npz')['test']

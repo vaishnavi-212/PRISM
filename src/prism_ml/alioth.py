@@ -1,8 +1,9 @@
 """Offline Alioth inference; deliberately separate from the P99 scheduler contract."""
-from pathlib import Path
-from functools import lru_cache
 import json
 import math
+from functools import lru_cache
+from pathlib import Path
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -22,6 +23,7 @@ def load(family):
     bundle = joblib.load(ROOT / f'prism_model_{suffix}.joblib')
     if family == 'C':
         import torch
+
         from .alioth_artifacts.prism_graph_model import PrismGraphModel
         ck = torch.load(ROOT / 'prism_model_C_improved.pt', map_location='cpu', weights_only=True)
         model = PrismGraphModel(ck['victim_dim'], ck['neighbor_dim'], ck['hidden_dim'])
@@ -48,7 +50,7 @@ def predict(family, rows):
             elif not isinstance(v, str):
                 raise ValueError(f'Invalid category: {c}')
         cats = pre.named_transformers_['categorical'].categories_
-        for c, allowed in zip(('application','stress_type','source'), cats):
+        for c, allowed in zip(('application','stress_type','source'), cats, strict=False):
             if row[c] not in allowed:
                 raise ValueError(f'Unsupported category: {c}')
     x = pre.transform(pd.DataFrame(rows, columns=columns))

@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import io
 import json
-import math
 import logging
+import math
 import time
 import uuid
 from collections.abc import Callable
@@ -27,6 +27,7 @@ from prism_core.models import (
     Workload,
 )
 from prism_core.storage import ObjectStore
+
 
 def json_safe(value):
     if isinstance(value, dict):

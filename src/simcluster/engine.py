@@ -24,7 +24,9 @@ import math
 from dataclasses import dataclass, field
 
 import numpy as np
-from .replay import key as replay_key, load_replay
+
+from .replay import key as replay_key
+from .replay import load_replay
 
 RES = ("cpu", "membw", "cache", "io", "mem", "net")
 

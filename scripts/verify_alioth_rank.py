@@ -1,10 +1,11 @@
+import numpy as np
 import pandas as pd
+
 from prism_ml import alioth
 from prism_ml.alioth_rank import rank
 
 # Use observed test conditions, not fabricated simulator telemetry.
 df = pd.read_csv(alioth.ROOT / 'prism_alioth_improved.csv')
-import numpy as np
 split = np.load(alioth.ROOT / 'prism_dataset_split.npz')
 df = df.iloc[split['test']]
 cols = alioth.load('C')['input_features']

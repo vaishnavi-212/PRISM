@@ -23,7 +23,7 @@ from prism_core.db import engine
 from prism_core.settings import get_settings
 from prism_core.storage import ObjectStore
 
-from .routers import core, lab, ml, alioth, physical
+from .routers import alioth, core, lab, ml, physical
 from .security import decode_access_token
 
 log = logging.getLogger("prism.api")

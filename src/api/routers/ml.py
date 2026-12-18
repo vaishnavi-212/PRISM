@@ -1,18 +1,25 @@
 """Models (registry), evaluations, scheduling decisions, live cluster, online A/B tests, overview."""
 from __future__ import annotations
 
+import base64
+import binascii
+import io
 import logging
 import uuid
+import zipfile
 from datetime import UTC, datetime, timedelta
 
 import httpx
+import pandas as pd
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from evaluation.cluster_client import cluster_client
 from prism_core import events, training_source
 from prism_core.models import AbTest, Dataset, Evaluation, Model, PlacementOutcome, SchedulingDecision, User, Workload
+from prism_core.sdcbench import parse_archive
 from prism_core.settings import get_settings
 from prism_core.storage import ObjectStore
 from prism_ml.conformal import PageHinkley
@@ -304,13 +311,6 @@ def overview(db: Session = Depends(get_db), _: User = Depends(viewer)):
 
 
 # Persist research measurements as a scheduling-only dataset.
-from pydantic import BaseModel, Field
-from prism_core.sdcbench import parse_archive
-import base64
-import binascii
-import zipfile
-import io
-import pandas as pd
 
 class ResearchUpload(BaseModel):
     archive: str = Field(max_length=4000000)
@@ -329,8 +329,10 @@ def research_import(body: ResearchUpload, db: Session = Depends(get_db), user: U
             for r in scenarios for m,v in r['modes'].items()]
     ds = Dataset(version=body.version, status='ready', experiment_ids=[], row_count=len(rows), created_by=user.id,
                  stats={'origin':'sdcbench_proxy','source':'SDCBench; scalar mean proxy, units unverified', 'categories':sorted({r['category'] for r in rows})})
-    db.add(ds); db.flush()
-    buf=io.BytesIO(); pd.DataFrame(rows).to_parquet(buf,index=False)
+    db.add(ds)
+    db.flush()
+    buf = io.BytesIO()
+    pd.DataFrame(rows).to_parquet(buf,index=False)
     ds.s3_uri=ObjectStore().put_bytes(f'datasets/imports/{ds.id}/runs.parquet',buf.getvalue())
     audit(db,user,'dataset.import',ds.version)
     return {'id':str(ds.id)}
