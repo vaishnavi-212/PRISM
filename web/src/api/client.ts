@@ -97,6 +97,7 @@ async function raw<T>(method: string, path: string, body?: unknown, withAuth = t
 export const api = {
   get: <T,>(p: string) => raw<T>("GET", "/api/v1" + p),
   post: <T,>(p: string, b?: unknown) => raw<T>("POST", "/api/v1" + p, b ?? {}),
+  put: <T,>(p: string, b: unknown) => raw<T>("PUT", "/api/v1" + p, b),
   patch: <T,>(p: string, b: unknown) => raw<T>("PATCH", "/api/v1" + p, b),
   del: (p: string) => raw<void>("DELETE", "/api/v1" + p),
 };

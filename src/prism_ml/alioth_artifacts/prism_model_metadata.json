@@ -1,0 +1,24 @@
+{
+    "project": "PRISM",
+    "dataset": "Alioth",
+    "total_samples": 1092,
+    "training_samples": 624,
+    "validation_samples": 234,
+    "testing_samples": 234,
+    "best_model": "Model C",
+    "best_model_algorithm": "DeepSets + GNN",
+    "best_model_r2": 0.8565286212700728,
+    "best_model_mae": 0.05339794840013707,
+    "baseline_error_reduction_percent": 69.1477867932177,
+    "target": "median_condition_slowdown",
+    "target_transform": "log",
+    "graph_type": "victim_single_interferer",
+    "deployment_validated": false,
+    "versions": {
+        "scikit-learn": "1.6.1",
+        "lightgbm": "4.6.0",
+        "torch": "2.14.1+cu130",
+        "numpy": "2.4.6",
+        "pandas": "2.2.3"
+    }
+}

@@ -23,7 +23,7 @@ from prism_core.db import engine
 from prism_core.settings import get_settings
 from prism_core.storage import ObjectStore
 
-from .routers import core, lab, ml
+from .routers import alioth, core, lab, ml
 from .security import decode_access_token
 
 log = logging.getLogger("prism.api")
@@ -129,7 +129,7 @@ def create_app() -> FastAPI:
         log.exception("unhandled error", extra={"request_id": getattr(request.state, "request_id", None)})
         return problem(500, "Internal error", "unexpected error; quote the request_id when reporting it", request)
 
-    for r in (core.router, lab.router, ml.router):
+    for r in (core.router, lab.router, ml.router, alioth.router):
         app.include_router(r, prefix="/api/v1")
 
     @app.websocket("/api/v1/ws/events")

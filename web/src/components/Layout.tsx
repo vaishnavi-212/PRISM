@@ -20,7 +20,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     { to: "/runs", label: "Runs", icon: BarChart3 },
     { to: "/datasets", label: "Datasets", icon: Database },
   ] },
-  { title: "Intelligence", items: [{ to: "/models", label: "Models", icon: BrainCircuit }] },
+  { title: "Intelligence", items: [{ to: "/models", label: "Models", icon: BrainCircuit }, { to: "/alioth", label: "Alioth ML lab", icon: BrainCircuit }] },
   { title: "Scheduling", items: [
     { to: "/scheduler", label: "Live scheduler", icon: Workflow },
     { to: "/decisions", label: "Decisions", icon: Radar },
