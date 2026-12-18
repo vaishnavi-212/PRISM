@@ -1,3 +1,4 @@
+import LiveLab from "../components/LiveLab";
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -80,6 +81,7 @@ export default function Login() {
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm animate-in">
           <div className="mb-8 flex items-center gap-3 lg:hidden"><Logo size={32} /><span className="text-[18px] font-bold tracking-[0.16em]">PRISM</span></div>
+          <div className="mb-4"><LiveLab /></div>
           <h2 className="text-[24px] font-semibold tracking-tight">Sign in</h2>
           <p className="mt-1 text-muted">Use your PRISM account to open the control plane.</p>
           <form onSubmit={submit} className="mt-6 space-y-4">
