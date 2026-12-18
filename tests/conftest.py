@@ -105,9 +105,15 @@ def trained(client, researcher_h):
     assert ds["status"] == "ready" and ds["row_count"] == 4 * 2 * 2 * (2 + 5 * 2)
     assert ds["s3_uri"].startswith("s3://prism-test/datasets/test-v1/")
 
-    m = client.post("/api/v1/models/train", json={"family": "B", "dataset_id": ds["id"]}, headers=researcher_h)
-    assert m.status_code == 202 and m.json()["status"] == "training"
-    run_once()
+    # Production must reject the simulator. Exercise the legacy worker integration
+    # in the isolated test DB and mocked S3 only, retaining explicit sim labels.
+    from unittest.mock import patch
+    rejected = client.post("/api/v1/models/train", json={"family": "B", "dataset_id": ds["id"]}, headers=researcher_h)
+    assert rejected.status_code == 422 and "Kubernetes" in rejected.text
+    with patch("prism_core.training_source.BACKEND", "sim"):
+        m = client.post("/api/v1/models/train", json={"family": "B", "dataset_id": ds["id"]}, headers=researcher_h)
+        assert m.status_code == 202 and m.json()["status"] == "training"
+        run_once()
     model = client.get(f"/api/v1/models/{m.json()['id']}", headers=researcher_h).json()
     assert model["status"] == "ready", model["error"]
     return {"experiment": exp, "dataset": ds, "model": model}

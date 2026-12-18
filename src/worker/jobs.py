@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import math
 import logging
 import time
 import uuid
@@ -11,7 +12,7 @@ from collections.abc import Callable
 import pandas as pd
 from sqlalchemy import select
 
-from prism_core import events
+from prism_core import events, training_source
 from prism_core.db import session_scope
 from prism_core.models import (
     AbTest,
@@ -26,6 +27,16 @@ from prism_core.models import (
     Workload,
 )
 from prism_core.storage import ObjectStore
+
+def json_safe(value):
+    if isinstance(value, dict):
+        return {k: json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(v) for v in value]
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    return value
+
 
 log = logging.getLogger("prism.worker")
 
@@ -54,10 +65,11 @@ def experiment(payload: dict, hb) -> dict:
 
 
 # -------------------------------------------------------------------------------- dataset
-def _latest_fps(s) -> dict[str, tuple[dict, dict | None]]:
+def _latest_fps(s, backend) -> dict[str, tuple[dict, dict | None]]:
     out: dict[str, tuple[dict, dict | None]] = {}
     rows = s.execute(select(Workload.name, Fingerprint.features, Fingerprint.graph, Fingerprint.collected_at)
                      .join(Fingerprint, Fingerprint.workload_id == Workload.id)
+                     .where(Fingerprint.backend == backend)
                      .order_by(Fingerprint.collected_at)).all()
     for name, feat, graph, _ in rows:
         out[name] = (feat, graph)
@@ -67,7 +79,11 @@ def _latest_fps(s) -> dict[str, tuple[dict, dict | None]]:
 def build_dataset_frame(s, experiment_ids: list[uuid.UUID]) -> pd.DataFrame:
     if not experiment_ids:
         raise ValueError("at least one experiment is required to build a dataset")
-    fps = _latest_fps(s)
+    sources = dict(s.execute(select(Experiment.id, Experiment.backend).where(Experiment.id.in_(experiment_ids))).all())
+    if set(sources) != set(experiment_ids) or len(set(sources.values())) != 1:
+        raise ValueError("Experiments must exist and share one collection backend")
+    backend = next(iter(sources.values()))
+    fps = _latest_fps(s, backend)
     q = (select(Run, Workload.name).join(Workload, Run.target_id == Workload.id)
          .where(Run.experiment_id.in_(experiment_ids), Run.status == "ok", Run.slowdown.is_not(None)))
     rows, missing = [], set()
@@ -81,7 +97,7 @@ def build_dataset_frame(s, experiment_ids: list[uuid.UUID]) -> pd.DataFrame:
             continue
         tfp, graph = fps[target]
         rows.append({
-            "run_id": str(run.id), "experiment_id": str(run.experiment_id), "target": target, "node": run.node,
+            "collection_backend": backend, "run_id": str(run.id), "experiment_id": str(run.experiment_id), "target": target, "node": run.node,
             "node_type": run.node_type or "unknown", "load_frac": run.load_frac, "repeat": run.repeat, "kind": run.kind,
             "neighbours": json.dumps(run.neighbours), "p99_ms": run.p99_ms, "solo_p99_ms": run.solo_p99_ms,
             "slowdown": run.slowdown, "signals": json.dumps(run.signals), "target_fp": json.dumps(tfp),
@@ -107,10 +123,10 @@ def dataset(payload: dict, hb) -> dict:
         df.to_parquet(buf, index=False)
         key = f"datasets/{version}/runs.parquet"
         uri = store.put_bytes(key, buf.getvalue())
-        manifest = {"version": version, "rows": len(df), "experiments": [str(x) for x in df["experiment_id"].unique()],
+        manifest = {"collection_backend": df.collection_backend.iloc[0], "version": version, "rows": len(df), "experiments": [str(x) for x in df["experiment_id"].unique()],
                     "run_ids": df["run_id"].tolist(), "created_at": time.time()}
         store.put_bytes(f"datasets/{version}/manifest.json", json.dumps(manifest).encode(), "application/json")
-        stats = {"targets": df["target"].value_counts().to_dict(), "nodes": df["node"].value_counts().to_dict(),
+        stats = {"collection_backend": manifest["collection_backend"], "targets": df["target"].value_counts().to_dict(), "nodes": df["node"].value_counts().to_dict(),
                  "slowdown": {"mean": float(df["slowdown"].mean()), "p50": float(df["slowdown"].median()),
                               "p90": float(df["slowdown"].quantile(0.9)), "max": float(df["slowdown"].max())},
                  "histogram": [int(x) for x in pd.cut(df["slowdown"], bins=[0, 1.05, 1.1, 1.2, 1.3, 1.5, 1.75, 2, 2.5, 99]).value_counts(sort=False)]}
@@ -139,14 +155,17 @@ def train(payload: dict, hb) -> dict:
     with session_scope() as s:
         m = s.get(Model, model_id)
         ds = s.get(Dataset, m.dataset_id)
+        provenance = dict(ds.stats or {})
         family, version, uri, level, params = m.family, m.version, ds.s3_uri, m.feature_level, dict(m.params or {})
     try:
+        training_source.require_measured(provenance)
         df = load_dataset(uri)
+        training_source.require_measured(provenance, df)
         hb()
         hp = params.get("hyperparameters", {})
         protocols = payload.get("protocols") or ["random", "loao", "lono"]
         t0 = time.time()
-        ev = evaluate(family, df, protocols=protocols, feature_level=level, **hp)
+        ev = json_safe(evaluate(family, df, protocols=protocols, feature_level=level, **hp))
         hb()
         model, secs = train_final(family, df, feature_level=level, **hp)
         meta = {"model_id": str(model_id), "family": family, "version": version, "dataset_uri": uri, **model.describe()}
