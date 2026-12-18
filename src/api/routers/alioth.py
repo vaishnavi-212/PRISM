@@ -1,9 +1,15 @@
 """Authenticated experimental inference API; no scheduler activation side effects."""
 from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from prism_core.models import AuditLog
 from prism_ml import alioth
-from ..deps import viewer, researcher
+
+from ..deps import audit, get_db, researcher, viewer
 
 router = APIRouter(prefix='/alioth', tags=['alioth'])
 
@@ -52,10 +58,6 @@ def rank_candidates(body: RankIn, _=Depends(researcher)):
         raise HTTPException(503, 'Alioth model unavailable') from e
 
 # Separate persistent experimental preference, recorded in existing audit table.
-from sqlalchemy import select
-from sqlalchemy.orm import Session
-from prism_core.models import AuditLog
-from ..deps import get_db, audit
 
 
 def selected_family(db):
@@ -110,6 +112,7 @@ class SimulatorPreviewIn(BaseModel):
 @router.post('/simulator/preview')
 def simulator_preview(body: SimulatorPreviewIn, db: Session = Depends(get_db), _=Depends(researcher)):
     import httpx
+
     from prism_core.settings import get_settings
     from prism_ml.alioth_sim import preview
     try:

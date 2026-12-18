@@ -1,14 +1,15 @@
 import httpx
+
 from prism_core.settings import get_settings
-from prism_ml.alioth_sim import preview
 from prism_ml.alioth_demo import scenarios
+from prism_ml.alioth_sim import preview
 
 r = httpx.get(get_settings().simcluster_url.rstrip('/') + '/nodes', timeout=10)
 r.raise_for_status()
 nodes = r.json()
 assert len(nodes) >= 2, 'Need two simulator nodes'
 s = scenarios()[0]
-assignments = {n['name']: c['node'] for n,c in zip(nodes,s['candidates'])}
+assignments = {n['name']: c['node'] for n,c in zip(nodes,s['candidates'], strict=False)}
 for family in 'ABCD':
     result = preview(family, 0, nodes, assignments, 0.01, 1)
     assert not result['placement_performed']

@@ -1,5 +1,6 @@
 """Local Compose integration test; uses seeded demo accounts only."""
 import os
+
 import httpx
 
 base = os.getenv('PRISM_API_URL', 'http://api:8000') + '/api/v1'
@@ -25,7 +26,7 @@ with httpx.Client(base_url=base, timeout=90) as client:
     scenario = scenarios[0]
     nodes = httpx.get('http://simcluster:8000/nodes', timeout=10).raise_for_status().json()
     assert len(nodes) >= 2
-    assignments = {n['name']:c['node'] for n,c in zip(nodes,scenario['candidates'])}
+    assignments = {n['name']:c['node'] for n,c in zip(nodes,scenario['candidates'], strict=False)}
     body = {'scenario_id':scenario['id'],'assignments':assignments,'cpu':0.01,'mem_mb':1}
     try:
         for family in 'ABCD':
