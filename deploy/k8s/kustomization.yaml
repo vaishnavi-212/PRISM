@@ -16,6 +16,6 @@ resources:
   - 70-monitoring.yaml
 images:
   - name: ghcr.io/vaishnavi-212/prism-backend
-    newTag: e746798bd9530af24736c9a2859e589b83318bc4
+    newTag: a9c5ff3b5b4fc5e6e0fc15f2bf212f0e10bf9c43
   - name: ghcr.io/vaishnavi-212/prism-web
-    newTag: e746798bd9530af24736c9a2859e589b83318bc4
+    newTag: a9c5ff3b5b4fc5e6e0fc15f2bf212f0e10bf9c43
