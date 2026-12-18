@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRISM · Live simulation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5fa;color:#19243d;font:14px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#101931;color:white}main,header>div{max-width:1210px;margin:auto;padding:22px 4%}
+header>div,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+strong{letter-spacing:3px;font-size:18px}strong:before{content:"△";color:#82eee2;margin-right:10px}header a{color:#cad3ed;text-decoration:none}
+h1{font-size:28px;letter-spacing:-1px;margin:0}h2{font-size:16px;margin:0 0 12px}p{margin:6px 0;color:#596880;line-height:1.5}
+small,th{font-size:12px;color:#62708a;font-weight:500}section,article{border:1px solid #dfe4ef;border-radius:15px;padding:18px;background:white;min-width:0}
+.grid{display:grid;gap:14px;margin:16px 0}.nodes{grid-template-columns:repeat(3,1fr)}.split{grid-template-columns:1.2fr 1fr}
+#status,.tag{padding:5px 10px;color:#08705a;background:#dbf8ee;border-radius:20px;font-size:12px;font-weight:600}
+#status:before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-right:7px;animation:pulse 1.5s infinite}
+@keyframes pulse{50%{opacity:.35}}#status.off{background:#ffe9cd;color:#994400}
+#summary{background:linear-gradient(112deg,#1d2e56,#353585);color:white;border:0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:18px;margin-top:18px;padding:21px}
+#summary small{color:#c4d2f8}#summary b{display:block;font-size:23px;margin-top:4px}
+article.active{border-color:#7166ee;box-shadow:0 0 0 1px #7166ee}article b{font-size:17px}
+.track{height:7px;background:#eef0f7;border-radius:6px;overflow:hidden;margin:5px 0 12px}
+.track i{display:block;height:100%;background:#6259e6;border-radius:6px;transition:width .65s}
+.pods{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}.pods span{padding:4px 7px;font-size:12px;border-radius:5px;background:#eef0fa;color:#414d86}
+.pods .stress{color:#9a5b18;background:#fff0dc}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}td,th{padding:10px 8px;text-align:left;border-bottom:1px solid #edf0f5}
+tbody tr:first-child{background:#f4f3ff;color:#4338b2}.scroll{overflow:auto}
+svg{display:block;width:100%;height:106px;margin:10px 0}.pair{background:#f4f6fb;border-radius:9px;padding:12px;margin:12px 0;line-height:1.7}
+#gpu b{color:#493dc0}#gpu{overflow-wrap:anywhere}footer{padding:18px 0;color:#66738d;font-size:12px}
+@media(max-width:750px){.nodes,.split{grid-template-columns:1fr}#summary div{min-width:42%}h1{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{background:#09111f;color:#e9eef9;font:14px system-ui,sans-serif;font-variant-numeric:tabular-nums;--mint:#47e3bc;--line:#28374c}
+header{background:#0d1728;border-bottom:1px solid var(--line)}
+main,header>div{max-width:1370px;padding:18px 4%}
+header a,button,select{background:#19283e;border:1px solid #374b67;border-radius:8px;color:#e8efff;padding:9px 13px;font:inherit;cursor:pointer}
+header a:hover,button:hover,select:hover{border-color:var(--mint)}
+h1{letter-spacing:-1.2px;font-size:30px}h2{font-weight:600}p,small,th,footer{color:#9fb1cd}
+section,article{background:#111e30;border-color:var(--line);border-radius:14px}
+#controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px;padding:12px 16px}
+#controls label{display:flex;align-items:center;gap:9px;color:#b8cae4}
+#controls input{accent-color:var(--mint);width:112px}output{width:42px}
+#inject{background:var(--mint);border-color:transparent;color:#09221f;font-weight:650}
+#controls select:first-of-type{margin-right:auto}
+#status,.tag{background:#103b38;color:#65f6cd}#status.off{background:#443624;color:#ffcf89}
+#summary{margin:0;border:0;border-radius:0;padding:17px 24px;background:#182842;border-top:1px solid #30425e}
+#summary b{font-size:21px}#summary div:first-child b{color:var(--mint)}
+#flow{padding:0;overflow:hidden;margin-top:14px;background:radial-gradient(ellipse at center,#25385955,transparent 75%),radial-gradient(#263854 1px,transparent 1px) 0 0/18px 18px,#0e192b}
+#map svg{width:100%;height:auto;margin:0;max-height:228px}
+#map text{font-family:system-ui,sans-serif}
+#map .wire{stroke-dasharray:7 8;animation:travel .95s linear infinite}
+@keyframes travel{to{stroke-dashoffset:-30}}
+article.active{border-color:#3cd3b1;box-shadow:inset 0 3px #3cd3b1;background:linear-gradient(155deg,#163338,#101d2e 58%)}
+.active p{color:var(--mint)}.pods span{background:#253759;color:#c4d5ff}.pods .stress{background:#403226;color:#ffca87}
+.track{background:#26364f}.pair{background:#1a2a44}#gpu b{color:#acacff}
+td,th{border-color:#27384e}tbody tr:first-child{background:#183935;color:#8dffdf}
+@media(max-width:750px){#map svg{min-width:610px}#map{overflow-x:auto}#controls label{flex:1}#summary{gap:10px;padding:14px}#summary b{font-size:16px}#controls{padding:10px}h1{font-size:23px}header a{font-size:12px}article{padding:14px}}
+
+#comparison{margin:14px 0}#comparison h2{margin:0}
+.duel{display:grid;grid-template-columns:1fr 1fr .65fr;gap:12px;margin:14px 0}
+.lane{padding:14px;background:#0b1627;border-radius:10px}
+.lane strong{letter-spacing:0;font-size:17px}.lane strong:before{content:none}
+.baseline{color:#ffc077}.prism{color:var(--mint)}
+.lane .track{margin:12px 0}.lane .track i{background:currentColor}
+.delta{font-size:22px;font-weight:650;margin:6px 0}
+.roll{border-top:1px solid var(--line);margin:12px 0;padding-top:12px}
+@media(max-width:850px){.duel{grid-template-columns:1fr}.lane{padding:10px}}
+</style></head>
+<body><header><div><strong>PRISM</strong><a href="http://localhost:8080/" target="_blank" rel="noopener">Research dashboard ↗</a></div></header>
+<main><div class="row"><h1>Live cluster simulator</h1><span id="status">Connecting</span></div>
+<p>Shared simulation · Control arrivals here or from the research dashboard.</p>
+<section id="controls">
+<button id="toggle">Ⅱ Pause</button>
+<select id="speed" aria-label="Arrival interval"><option value="1">Every 1s</option><option value="3" selected>Every 3s</option><option value="6">Every 6s</option></select>
+<select id="target" aria-label="Workload"></select>
+<label>Load <input id="load" type="range" min="10" max="100" value="85"><output id="percent">85%</output></label>
+<button id="inject">＋ Inject workload</button><span role="alert" id="error"></span></section>
+<section id="comparison"></section>
+<section id="flow"><div id="map"></div><div id="summary">Loading the cluster…</div></section>
+<div class="grid nodes" id="nodes"></div>
+<div class="grid split"><section id="trend"></section><section id="gpu"></section></div>
+<section><div class="row"><h2>Placement history</h2><small>Simulated · newest first</small></div>
+<div class="scroll"><table><thead><tr><th>Event</th><th>Workload</th><th>Load</th><th>Original · P99</th><th>PRISM · P99</th><th>PRISM change</th><th>PRISM slowdown</th></tr></thead><tbody id="history"></tbody></table></div></section>
+<footer>PRISM Simcluster · Isolated simulation and offline GPU replay. No live Kubernetes changes.</footer></main>
+<script>
+const el=id=>document.getElementById(id), pct=x=>Math.round(x*100)+'%', ms=x=>x.toFixed(2)+' ms', ratio=x=>x.toFixed(2)+'×'
+const stat=(label,value)=>'<div><small>'+label+'</small><b>'+value+'</b></div>'
+const bar=(label,v,c)=>'<div class="row"><small>'+label+'</small>'+pct(v)+'</div><div class="track"><i style="width:'+pct(v)+';background:'+c+'"></i></div>'
+let last=-1, changed=0
+const signed = (a,b) => {
+ const change=100*(b-a)/a
+ return Math.abs(change)<.05?'No change':Math.abs(change).toFixed(1)+'% '+(change<0?'lower':'higher')
+}
+function compare(events){
+ const e=events[0],o=e.original,n=events.length
+ const avg=fn=>events.reduce((s,r)=>s+fn(r),0)/n
+ const a=avg(r=>r.original.p99), b=avg(r=>r.p99)
+ const wins=events.filter(r=>r.p99<r.original.p99).length, losses=events.filter(r=>r.p99>r.original.p99).length
+ const lane=(label,r,detail,cls)=>`<div class="lane ${cls}"><div class="row"><b>${label} → ${r.node}</b><strong>${ms(r.p99)}</strong></div>
+ <div class="track"><i style="width:${100*r.p99/Math.max(o.p99,e.p99)}%"></i></div>
+ <div class="row"><small>${detail}</small><span>${ratio(r.slowdown)} slowdown</span></div></div>`
+ const choice=e.node===o.node?'Both picked '+e.node+'.':`Original preferred ${o.node} for its request score. PRISM chose ${e.node} at ${pct(e.costs[e.node])} projected pressure versus ${pct(e.costs[o.node])} on ${o.node}.`
+ el('comparison').innerHTML=`<div class="row"><h2>Original vs PRISM</h2><small>Simulated P99 · lower is better · #${e.id} · ${e.target} at ${pct(e.load)}</small></div>
+ <div class="duel">${lane('Original',o,'CPU & memory requests · '+e.scores[o.node].toFixed(1)+'/200','baseline')}${lane('PRISM',e,'Lowest peak pressure · '+pct(e.costs[e.node]),'prism')}
+ <div class="lane"><small>PRISM P99 this placement</small><div class="delta" style="color:${e.p99<o.p99?'var(--mint)':e.p99>o.p99?'#ffba78':'#c7d6ef'}">${signed(o.p99,e.p99)}</div><small>${Math.abs(o.p99-e.p99).toFixed(3)} ms difference</small></div></div>
+ <p>${choice}</p>
+ <div class="row roll"><b>Last ${n} placements</b><span>Mean P99 &nbsp; <span class="baseline">${ms(a)}</span> → <span class="prism">${ms(b)}</span> · ${signed(a,b)}</span><span>PRISM &nbsp; ${wins} faster · ${losses} slower · ${n-wins-losses} tied</span></div>
+ <small>Same incoming job, load and cluster snapshot. Only PRISM’s placement carries forward. This compares simulator policies, separate from the GPU model.</small>`
+ const rows=events.slice().reverse()
+ const hi=Math.max(1.5,...rows.flatMap(r=>[r.slowdown,r.original.slowdown]))*1.08
+ const y=v=>100-95*v/hi
+ const line=(fn,color,dash)=>`<polyline points="${rows.map((r,i)=>500*i/Math.max(1,n-1)+','+y(fn(r))).join(' ')}" fill="none" stroke="${color}" stroke-dasharray="${dash}" stroke-width="2.5"/>`
+ el('trend').innerHTML=`<div class="row"><h2>Simulated slowdown</h2><small>Last ${n} placements</small></div><svg viewBox="0 0 500 105" preserveAspectRatio="none" role="img" aria-label="Original versus PRISM slowdown"><path d="M0 ${y(1)} H500" stroke="#929abb" stroke-dasharray="4 5"/>${line(r=>r.slowdown,'#47e3bc','none')}${line(r=>r.original.slowdown,'#ffc077','6 4')}</svg><div class="row"><span class="baseline">┄ Original mean ${ratio(avg(r=>r.original.slowdown))}</span><span class="prism">━ PRISM mean ${ratio(avg(r=>r.slowdown))}</span></div><p>Placed P99 divided by median solo P99 on each selected node. The gray line marks 1×.</p>`
+}
+
+function render({nodes,events,gpu:g}){
+ const e=events[0]
+ el('summary').innerHTML=stat('Latest placement · #'+e.id,e.target+' → '+e.node)+stat('Active pods',nodes.reduce((a,n)=>a+n.pods.length,0))+stat('Offered load',pct(e.load))+stat('Simulated P99',ms(e.p99))+stat('Slowdown',ratio(e.slowdown))
+ el('nodes').innerHTML=nodes.map(n=>`<article class="${e.node===n.name?'active':''}"><div class="row"><b>${n.name}</b><small>${n.kind}</small></div><p>${e.node===n.name?'Received '+e.target:n.pods.length+' running pods'}</p>${bar('CPU',n.cpu_util,'#9985ff')}${bar('Memory',n.mem_util,'#47e3bc')}<small>Disk ${n.disk_mbps.toFixed(1)} MB/s · Net ${n.net_mbps.toFixed(0)} Mb/s</small><div class="pods">${n.pods.map(k=>'<span class="'+(k.includes('@')?'stress':'')+'">'+k+'</span>').join('')}</div></article>`).join('')
+ compare(events)
+ el('gpu').innerHTML=!g||g.fallback?'<h2>GPU benchmark replay</h2><p>Model unavailable. Cluster simulation continues.</p>':`<div class="row"><h2>GPU benchmark replay</h2><span class="tag">Model ${g.family}</span></div><p>Gavel · ${g.gpu.toUpperCase()} · ${Object.keys(g.observed).length} candidates</p><div class="pair">${g.victim}<br>Chosen neighbor <b>${g.node}</b></div><div class="row">Predicted ${ratio(g.predictions[g.node])} <b>Measured ${ratio(g.observed[g.node])}</b></div><p>Throughput slowdown · held-out pairs</p><small>${g.counts.train} training · ${g.counts.validation} validation · ${g.counts.test} test records</small>`
+ el('history').innerHTML=events.slice(0,10).map(a=>`<tr><td>#${a.id}</td><td>${a.target}</td><td>${pct(a.load)}</td><td class="baseline">${a.original.node} · ${ms(a.original.p99)}</td><td class="prism">${a.node} · ${ms(a.p99)}</td><td>${signed(a.original.p99,a.p99)}</td><td>${ratio(a.slowdown)}</td></tr>`).join('')
+}
+function drawMap(nodes,e,paused){
+ const mint='#47e3bc', blue='#a3baf0'
+ const branches=nodes.map((n,i)=>{
+  const y=39+70*i, active=n.name===e.node, original=n.name===e.original.node, color=active?mint:original?'#ffc077':'#41577c'
+  const path='M518 109 C636 109 628 '+y+' 754 '+y
+  const pressure=e.costs[n.name]
+  return `<path d="${path}" stroke="${color}" stroke-width="2" fill="none" class="${active&&!paused?'wire':''}"/>
+   ${active&&!paused?moving(path):''}
+   ${original?'<text x="745" y="'+(y-13)+'" text-anchor="end" fill="#ffc077" font-size="13">Original</text>':''}
+   <rect x="754" y="${y-26}" width="281" height="52" rx="12" fill="${active?'#123a3b':'#18293f'}" stroke="${color}"/>
+   <g fill="${active?mint:blue}">${[0,1,2].map(j=>`<rect x="772" y="${y-12+j*9}" width="23" height="6" rx="2"/>`).join('')}</g>
+   <text x="810" y="${y+5}" fill="white" font-size="16" font-weight="600">${n.name}</text>
+   <text x="1015" y="${y+5}" text-anchor="end" fill="${active?mint:blue}" font-size="14">${pressure==null?'At capacity':pct(pressure)+' pressure'}</text>`
+ }).join('')
+ const inlet='M250 109 H423'
+ el('map').innerHTML=`<svg viewBox="0 0 1080 218" role="img" aria-label="Workload ${e.target} routed to ${e.node}">
+ <path d="${inlet}" stroke="#a99cff" stroke-width="2" fill="none" class="${paused?'':'wire'}"/>${paused?'':moving(inlet)}
+ ${branches}
+ <rect x="42" y="65" width="208" height="88" rx="15" fill="#26294c" stroke="#a99cff"/>
+ <text x="62" y="91" fill="#c0baff" font-size="12" letter-spacing="2">${e.manual?'INJECTED':'ARRIVAL'} #${e.id}</text>
+ <text x="62" y="124" fill="white" font-weight="600" font-size="19">${e.target}</text>
+ <circle cx="470" cy="109" r="57" fill="#13273d" stroke="#49779b" stroke-dasharray="3 5"/>
+ <circle cx="470" cy="109" r="47" fill="#1e3451" stroke="#65dbce"/>
+ <path d="M470 80 L490 115 H450 Z" stroke="#65edcd" stroke-width="3" fill="#27526a"/><path d="M470 80 L476 115 H450 Z" fill="#9985ff"/>
+ <text x="470" y="135" text-anchor="middle" fill="white" font-size="11" letter-spacing="2">PRISM</text>
+ <text x="470" y="193" text-anchor="middle" fill="#a6b9db" font-size="13">Lowest peak pressure</text></svg>`
+}
+function moving(path){
+ return matchMedia('(prefers-reduced-motion: reduce)').matches?'':`<circle r="6" fill="#fff"><animateMotion dur="1.35s" repeatCount="indefinite" path="${path}"/></circle>`
+}
+let paused=false,revision='',pending=false,sequence=0
+function update(data){
+ const id=data.events[0].id, rev=[id,data.paused,data.interval].join('-')
+ if(id!==last){last=id;changed=Date.now()}
+ if(rev!==revision){
+  paused=data.paused
+  el('toggle').textContent=paused?'▶ Resume':'Ⅱ Pause'
+  el('speed').value=data.interval
+  if(!el('target').options.length)data.targets.forEach(t=>el('target').add(new Option(t,t)))
+  render(data)
+  drawMap(data.nodes,data.events[0],paused)
+  revision=rev
+ }
+ if(!paused&&Date.now()-changed>12000)throw Error()
+ el('status').className=paused?'off':''
+ el('status').textContent=paused?'Paused · shared':'Live · '+new Date(changed).toLocaleTimeString()
+}
+async function command(action){
+ if(pending)return
+ pending=true
+ sequence++
+ try{
+  const response=await fetch('/control',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(5000),
+    body:JSON.stringify({action,interval:Number(el('speed').value),workload:el('target').value,load:Number(el('load').value)/100})})
+  if(!response.ok)throw Error()
+  update(await response.json())
+  el('error').textContent=''
+ }catch{el('error').textContent='Control failed. Try again.'}
+ finally{pending=false}
+}
+el('toggle').onclick=()=>command(paused?'play':'pause')
+el('speed').onchange=()=>command('speed')
+el('load').oninput=()=>el('percent').textContent=el('load').value+'%'
+el('inject').onclick=()=>command('submit')
+async function poll(){
+ const seq=sequence
+ try{
+  const response=await fetch('/state',{cache:'no-store',signal:AbortSignal.timeout(5000)})
+  if(!response.ok)throw Error()
+  const data=await response.json()
+  if(seq===sequence&&!pending)update(data)
+ }catch{el('status').className='off';el('status').textContent='Reconnecting…'}
+ setTimeout(poll,650)
+}
+poll()
+</script></body></html>
