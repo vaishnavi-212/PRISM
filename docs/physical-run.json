@@ -1,0 +1,836 @@
+{
+  "config": {
+    "code": "5523698c275f8f0404a4abfb009fa190df299a634d2409f2a80a30a0d16089c3",
+    "contract": "gavel.solo_over_packed.v1",
+    "dataset": "873ebc173c619cc5bd3fdc337c045f6ad8edda70c68f6fc7edc54581df8fed3b",
+    "days": 0,
+    "grid": {
+      "A": [
+        1,
+        10
+      ],
+      "B": [
+        7,
+        15
+      ],
+      "C": [
+        32,
+        64
+      ],
+      "D": [
+        0.01,
+        0.1
+      ]
+    },
+    "period": 0,
+    "runtime": {
+      "joblib": "1.6.0",
+      "lightgbm": "4.6.0",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "python": "3.12.16",
+      "scikit-learn": "1.6.1",
+      "scipy": "1.18.1",
+      "torch": "2.15.0+cpu"
+    },
+    "source": "4b5acfe389951edf734df26caf5bbaacbbba2df60e340758c4ed220cd65f963c"
+  },
+  "cpu_seconds": 8.528342683,
+  "dataset": {
+    "duplicates": 0,
+    "features": [
+      "gpu",
+      "victim",
+      "solo",
+      "neighbor",
+      "neighbor_solo"
+    ],
+    "processed": 2028,
+    "records": 1881,
+    "schema": {
+      "gpu": "str",
+      "neighbor": "str",
+      "neighbor_solo": "float64",
+      "pair": "str",
+      "slowdown": "float64",
+      "solo": "float64",
+      "split": "str",
+      "victim": "str"
+    },
+    "source": {
+      "collection": "Physical GPU solo and packed job throughputs, scale factor one",
+      "license": "MIT (Stanford Future Data Systems)",
+      "publication": "Gavel, OSDI 2020 https://arxiv.org/abs/2008.09213",
+      "revision": "c4fa40097339e9608ab71fd64c8bdea96a5e4a4c",
+      "sha256": "4b5acfe389951edf734df26caf5bbaacbbba2df60e340758c4ed220cd65f963c",
+      "url": "https://raw.githubusercontent.com/stanford-futuredata/gavel/c4fa40097339e9608ab71fd64c8bdea96a5e4a4c/scheduler/physical_cluster_throughputs.json"
+    },
+    "splits": {
+      "test": {
+        "categories": {
+          "gpu": {
+            "k80": 123,
+            "p100": 128,
+            "v100": 128
+          },
+          "neighbor": {
+            "A3C": 18,
+            "CycleGAN": 18,
+            "LM (batch size 10)": 24,
+            "LM (batch size 20)": 3,
+            "LM (batch size 40)": 18,
+            "LM (batch size 5)": 9,
+            "LM (batch size 80)": 9,
+            "Recommendation (batch size 1024)": 15,
+            "Recommendation (batch size 2048)": 12,
+            "Recommendation (batch size 4096)": 17,
+            "Recommendation (batch size 512)": 36,
+            "Recommendation (batch size 8192)": 23,
+            "ResNet-18 (batch size 128)": 9,
+            "ResNet-18 (batch size 16)": 15,
+            "ResNet-18 (batch size 256)": 18,
+            "ResNet-18 (batch size 32)": 15,
+            "ResNet-18 (batch size 64)": 9,
+            "ResNet-50 (batch size 16)": 24,
+            "ResNet-50 (batch size 32)": 18,
+            "ResNet-50 (batch size 64)": 15,
+            "Transformer (batch size 128)": 21,
+            "Transformer (batch size 16)": 15,
+            "Transformer (batch size 256)": 3,
+            "Transformer (batch size 32)": 12,
+            "Transformer (batch size 64)": 3
+          },
+          "victim": {
+            "A3C": 18,
+            "CycleGAN": 18,
+            "LM (batch size 10)": 24,
+            "LM (batch size 20)": 3,
+            "LM (batch size 40)": 18,
+            "LM (batch size 5)": 9,
+            "LM (batch size 80)": 9,
+            "Recommendation (batch size 1024)": 15,
+            "Recommendation (batch size 2048)": 12,
+            "Recommendation (batch size 4096)": 17,
+            "Recommendation (batch size 512)": 36,
+            "Recommendation (batch size 8192)": 23,
+            "ResNet-18 (batch size 128)": 9,
+            "ResNet-18 (batch size 16)": 15,
+            "ResNet-18 (batch size 256)": 18,
+            "ResNet-18 (batch size 32)": 15,
+            "ResNet-18 (batch size 64)": 9,
+            "ResNet-50 (batch size 16)": 24,
+            "ResNet-50 (batch size 32)": 18,
+            "ResNet-50 (batch size 64)": 15,
+            "Transformer (batch size 128)": 21,
+            "Transformer (batch size 16)": 15,
+            "Transformer (batch size 256)": 3,
+            "Transformer (batch size 32)": 12,
+            "Transformer (batch size 64)": 3
+          }
+        },
+        "numeric": {
+          "neighbor_solo": {
+            "25%": 4.888323684976709,
+            "50%": 12.0392451472542,
+            "75%": 39.76026509068688,
+            "count": 379.0,
+            "max": 253.62997501442302,
+            "mean": 36.75886073574437,
+            "min": 0.4932247600901891,
+            "std": 56.37280749109148
+          },
+          "slowdown": {
+            "25%": 1.5104517106480004,
+            "50%": 2.0410093204352515,
+            "75%": 3.431654823821119,
+            "count": 379.0,
+            "max": 119.35787722537479,
+            "mean": 5.3169201224931895,
+            "min": 1.0,
+            "std": 12.584449406224612
+          },
+          "solo": {
+            "25%": 4.888323684976709,
+            "50%": 12.0392451472542,
+            "75%": 39.76026509068688,
+            "count": 379.0,
+            "max": 253.62997501442302,
+            "mean": 36.75886073574437,
+            "min": 0.4932247600901891,
+            "std": 56.37280749109148
+          }
+        },
+        "rows": 379,
+        "sha256": "804dcf74c48f579f36c8a4d5d92234bf9233bf8159a7582108cbcd02b3386661"
+      },
+      "train": {
+        "categories": {
+          "gpu": {
+            "k80": 348,
+            "p100": 396,
+            "v100": 382
+          },
+          "neighbor": {
+            "A3C": 34,
+            "CycleGAN": 35,
+            "LM (batch size 10)": 46,
+            "LM (batch size 20)": 57,
+            "LM (batch size 40)": 34,
+            "LM (batch size 5)": 48,
+            "LM (batch size 80)": 36,
+            "Recommendation (batch size 1024)": 53,
+            "Recommendation (batch size 2048)": 58,
+            "Recommendation (batch size 4096)": 39,
+            "Recommendation (batch size 512)": 33,
+            "Recommendation (batch size 8192)": 28,
+            "ResNet-18 (batch size 128)": 53,
+            "ResNet-18 (batch size 16)": 46,
+            "ResNet-18 (batch size 256)": 49,
+            "ResNet-18 (batch size 32)": 53,
+            "ResNet-18 (batch size 64)": 51,
+            "ResNet-50 (batch size 128)": 20,
+            "ResNet-50 (batch size 16)": 49,
+            "ResNet-50 (batch size 32)": 33,
+            "ResNet-50 (batch size 64)": 43,
+            "Transformer (batch size 128)": 37,
+            "Transformer (batch size 16)": 44,
+            "Transformer (batch size 256)": 43,
+            "Transformer (batch size 32)": 42,
+            "Transformer (batch size 64)": 62
+          },
+          "victim": {
+            "A3C": 34,
+            "CycleGAN": 35,
+            "LM (batch size 10)": 46,
+            "LM (batch size 20)": 57,
+            "LM (batch size 40)": 34,
+            "LM (batch size 5)": 48,
+            "LM (batch size 80)": 36,
+            "Recommendation (batch size 1024)": 53,
+            "Recommendation (batch size 2048)": 58,
+            "Recommendation (batch size 4096)": 39,
+            "Recommendation (batch size 512)": 33,
+            "Recommendation (batch size 8192)": 28,
+            "ResNet-18 (batch size 128)": 53,
+            "ResNet-18 (batch size 16)": 46,
+            "ResNet-18 (batch size 256)": 49,
+            "ResNet-18 (batch size 32)": 53,
+            "ResNet-18 (batch size 64)": 51,
+            "ResNet-50 (batch size 128)": 20,
+            "ResNet-50 (batch size 16)": 49,
+            "ResNet-50 (batch size 32)": 33,
+            "ResNet-50 (batch size 64)": 43,
+            "Transformer (batch size 128)": 37,
+            "Transformer (batch size 16)": 44,
+            "Transformer (batch size 256)": 43,
+            "Transformer (batch size 32)": 42,
+            "Transformer (batch size 64)": 62
+          }
+        },
+        "numeric": {
+          "neighbor_solo": {
+            "25%": 4.888323684976709,
+            "50%": 11.949277372202666,
+            "75%": 34.79400981880749,
+            "count": 1126.0,
+            "max": 253.62997501442302,
+            "mean": 29.564040590701957,
+            "min": 0.4932247600901891,
+            "std": 41.76864193037702
+          },
+          "slowdown": {
+            "25%": 1.5142594064876562,
+            "50%": 1.9884558371401746,
+            "75%": 2.7021434316653146,
+            "count": 1126.0,
+            "max": 79.88193804223756,
+            "mean": 3.7292470283544836,
+            "min": 1.0,
+            "std": 7.321147314705529
+          },
+          "solo": {
+            "25%": 4.888323684976709,
+            "50%": 11.949277372202666,
+            "75%": 34.79400981880749,
+            "count": 1126.0,
+            "max": 253.62997501442302,
+            "mean": 29.56404059070195,
+            "min": 0.4932247600901891,
+            "std": 41.76864193037702
+          }
+        },
+        "rows": 1126,
+        "sha256": "c19fd5ba7b35982711eab3c5e1c078181b4f24cbd173cd44f814ec687f534419"
+      },
+      "validation": {
+        "categories": {
+          "gpu": {
+            "k80": 118,
+            "p100": 132,
+            "v100": 126
+          },
+          "neighbor": {
+            "A3C": 24,
+            "CycleGAN": 19,
+            "LM (batch size 10)": 6,
+            "LM (batch size 20)": 16,
+            "LM (batch size 40)": 24,
+            "LM (batch size 5)": 18,
+            "LM (batch size 80)": 27,
+            "Recommendation (batch size 1024)": 9,
+            "Recommendation (batch size 2048)": 6,
+            "Recommendation (batch size 4096)": 17,
+            "Recommendation (batch size 512)": 8,
+            "Recommendation (batch size 8192)": 19,
+            "ResNet-18 (batch size 128)": 15,
+            "ResNet-18 (batch size 16)": 15,
+            "ResNet-18 (batch size 256)": 9,
+            "ResNet-18 (batch size 32)": 9,
+            "ResNet-18 (batch size 64)": 17,
+            "ResNet-50 (batch size 128)": 8,
+            "ResNet-50 (batch size 16)": 3,
+            "ResNet-50 (batch size 32)": 24,
+            "ResNet-50 (batch size 64)": 9,
+            "Transformer (batch size 128)": 15,
+            "Transformer (batch size 16)": 18,
+            "Transformer (batch size 256)": 9,
+            "Transformer (batch size 32)": 22,
+            "Transformer (batch size 64)": 10
+          },
+          "victim": {
+            "A3C": 24,
+            "CycleGAN": 19,
+            "LM (batch size 10)": 6,
+            "LM (batch size 20)": 16,
+            "LM (batch size 40)": 24,
+            "LM (batch size 5)": 18,
+            "LM (batch size 80)": 27,
+            "Recommendation (batch size 1024)": 9,
+            "Recommendation (batch size 2048)": 6,
+            "Recommendation (batch size 4096)": 17,
+            "Recommendation (batch size 512)": 8,
+            "Recommendation (batch size 8192)": 19,
+            "ResNet-18 (batch size 128)": 15,
+            "ResNet-18 (batch size 16)": 15,
+            "ResNet-18 (batch size 256)": 9,
+            "ResNet-18 (batch size 32)": 9,
+            "ResNet-18 (batch size 64)": 17,
+            "ResNet-50 (batch size 128)": 8,
+            "ResNet-50 (batch size 16)": 3,
+            "ResNet-50 (batch size 32)": 24,
+            "ResNet-50 (batch size 64)": 9,
+            "Transformer (batch size 128)": 15,
+            "Transformer (batch size 16)": 18,
+            "Transformer (batch size 256)": 9,
+            "Transformer (batch size 32)": 22,
+            "Transformer (batch size 64)": 10
+          }
+        },
+        "numeric": {
+          "neighbor_solo": {
+            "25%": 4.735589112139888,
+            "50%": 9.682863271706568,
+            "75%": 29.947157347732464,
+            "count": 376.0,
+            "max": 253.62997501442302,
+            "mean": 24.5375302921812,
+            "min": 0.4932247600901891,
+            "std": 36.96408567192617
+          },
+          "slowdown": {
+            "25%": 1.5351709230854067,
+            "50%": 1.9970593661650455,
+            "75%": 2.4120052003624712,
+            "count": 376.0,
+            "max": 71.3627318052248,
+            "mean": 3.559475004524649,
+            "min": 0.9879701387568935,
+            "std": 7.417434761520167
+          },
+          "solo": {
+            "25%": 4.735589112139888,
+            "50%": 9.682863271706568,
+            "75%": 29.947157347732464,
+            "count": 376.0,
+            "max": 253.62997501442302,
+            "mean": 24.5375302921812,
+            "min": 0.4932247600901891,
+            "std": 36.96408567192617
+          }
+        },
+        "rows": 376,
+        "sha256": "344a59e32e7a8b35e46dc55ae6a77ec04e5a66907c8804311834d88218e5a7ea"
+      }
+    },
+    "validation": "passed",
+    "version": "873ebc173c619cc5bd3fdc337c045f6ad8edda70c68f6fc7edc54581df8fed3b",
+    "zero_excluded": 147
+  },
+  "eligible": [
+    [
+      3.332891269931428,
+      "A"
+    ],
+    [
+      3.8521510328465447,
+      "B"
+    ],
+    [
+      0.9732341856295325,
+      "C"
+    ],
+    [
+      2.3615457646492017,
+      "D"
+    ]
+  ],
+  "errors": [],
+  "models": {
+    "A": {
+      "artifact": {
+        "bytes": 7919,
+        "checksum": "4ada78ed36cd6d6d8703dff666986a3b363b0277332ca94d70d4e1c5ec0d582e",
+        "code": "5523698c275f8f0404a4abfb009fa190df299a634d2409f2a80a30a0d16089c3",
+        "contract": "gavel.solo_over_packed.v1",
+        "dataset": "873ebc173c619cc5bd3fdc337c045f6ad8edda70c68f6fc7edc54581df8fed3b",
+        "days": 0,
+        "family": "A",
+        "grid": {
+          "A": [
+            1,
+            10
+          ],
+          "B": [
+            7,
+            15
+          ],
+          "C": [
+            32,
+            64
+          ],
+          "D": [
+            0.01,
+            0.1
+          ]
+        },
+        "period": 0,
+        "runtime": {
+          "joblib": "1.6.0",
+          "lightgbm": "4.6.0",
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "python": "3.12.16",
+          "scikit-learn": "1.6.1",
+          "scipy": "1.18.1",
+          "torch": "2.15.0+cpu"
+        },
+        "source": "4b5acfe389951edf734df26caf5bbaacbbba2df60e340758c4ed220cd65f963c",
+        "version": "d8f24565fc7656ff5ae1bcb450f13e5cee37f630659f3577d6e89c4a78875502"
+      },
+      "param": 10,
+      "score": 3.332891269931428,
+      "test": {
+        "chosen": 2.879258434075335,
+        "log_mae": 0.2682764253569179,
+        "mae": 2.2591730592214994,
+        "p95_error": 9.554818812273544,
+        "regret": 0.3793090344605399,
+        "replay_groups": 66,
+        "rmse": 8.683875542709579,
+        "uniform": 4.567376721950886,
+        "warm_ms": 1.418083003954962,
+        "worst_gpu_mae": 5.4629443584110735
+      },
+      "trials": [
+        {
+          "param": 1,
+          "score": 3.987330785010023,
+          "validation": {
+            "chosen": 3.1143928539829537,
+            "log_mae": 0.26088775652641216,
+            "mae": 1.8269213750467088,
+            "p95_error": 5.603522876341409,
+            "regret": 0.19208434208488923,
+            "replay_groups": 74,
+            "rmse": 8.977559308074285,
+            "uniform": 4.271446168912149,
+            "warm_ms": 1.3988334976602346,
+            "worst_gpu_mae": 4.238102463050715
+          }
+        },
+        {
+          "param": 10,
+          "score": 3.332891269931428,
+          "validation": {
+            "chosen": 3.099397769624557,
+            "log_mae": 0.25408728496583916,
+            "mae": 1.4604360350850374,
+            "p95_error": 4.873853536369518,
+            "regret": 0.17708925772649212,
+            "replay_groups": 74,
+            "rmse": 5.658561897981801,
+            "uniform": 4.271446168912149,
+            "warm_ms": 1.3249795010779053,
+            "worst_gpu_mae": 3.6029763492299725
+          }
+        }
+      ],
+      "validation": {
+        "chosen": 3.099397769624557,
+        "log_mae": 0.25408728496583916,
+        "mae": 1.4604360350850374,
+        "p95_error": 4.873853536369518,
+        "regret": 0.17708925772649212,
+        "replay_groups": 74,
+        "rmse": 5.658561897981801,
+        "uniform": 4.271446168912149,
+        "warm_ms": 1.4130834970274009,
+        "worst_gpu_mae": 3.6029763492299725
+      }
+    },
+    "B": {
+      "artifact": {
+        "bytes": 145872,
+        "checksum": "2ccdc52bf6048a97cf32fbb89e1ca1ab491ced1ada703fd0f6b0f55adfa8a116",
+        "code": "5523698c275f8f0404a4abfb009fa190df299a634d2409f2a80a30a0d16089c3",
+        "contract": "gavel.solo_over_packed.v1",
+        "dataset": "873ebc173c619cc5bd3fdc337c045f6ad8edda70c68f6fc7edc54581df8fed3b",
+        "days": 0,
+        "family": "B",
+        "grid": {
+          "A": [
+            1,
+            10
+          ],
+          "B": [
+            7,
+            15
+          ],
+          "C": [
+            32,
+            64
+          ],
+          "D": [
+            0.01,
+            0.1
+          ]
+        },
+        "period": 0,
+        "runtime": {
+          "joblib": "1.6.0",
+          "lightgbm": "4.6.0",
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "python": "3.12.16",
+          "scikit-learn": "1.6.1",
+          "scipy": "1.18.1",
+          "torch": "2.15.0+cpu"
+        },
+        "source": "4b5acfe389951edf734df26caf5bbaacbbba2df60e340758c4ed220cd65f963c",
+        "version": "d8f24565fc7656ff5ae1bcb450f13e5cee37f630659f3577d6e89c4a78875502"
+      },
+      "param": 15,
+      "score": 3.8521510328465447,
+      "test": {
+        "chosen": 4.2614421849603605,
+        "log_mae": 0.20246803201376606,
+        "mae": 2.384982168650256,
+        "p95_error": 7.762869736839106,
+        "regret": 1.7614927853455669,
+        "replay_groups": 66,
+        "rmse": 10.523188588605084,
+        "uniform": 4.567376721950886,
+        "warm_ms": 1.4781249992665835,
+        "worst_gpu_mae": 6.3080657755193235
+      },
+      "trials": [
+        {
+          "param": 7,
+          "score": 4.418913669341254,
+          "validation": {
+            "chosen": 4.0552616205662,
+            "log_mae": 0.22416074587074156,
+            "mae": 1.4914803783634243,
+            "p95_error": 5.11716761450333,
+            "regret": 1.132953108668136,
+            "replay_groups": 74,
+            "rmse": 6.4324572916239715,
+            "uniform": 4.271446168912149,
+            "warm_ms": 1.401208501192741,
+            "worst_gpu_mae": 3.855233297045139
+          }
+        },
+        {
+          "param": 15,
+          "score": 3.8521510328465447,
+          "validation": {
+            "chosen": 4.039410537555406,
+            "log_mae": 0.1812127015720391,
+            "mae": 1.3238714816442478,
+            "p95_error": 3.631070217521456,
+            "regret": 1.117102025657342,
+            "replay_groups": 74,
+            "rmse": 5.851123237864408,
+            "uniform": 4.271446168912149,
+            "warm_ms": 1.3849374954588711,
+            "worst_gpu_mae": 3.4248174102033166
+          }
+        }
+      ],
+      "validation": {
+        "chosen": 4.039410537555406,
+        "log_mae": 0.1812127015720391,
+        "mae": 1.3238714816442478,
+        "p95_error": 3.631070217521456,
+        "regret": 1.117102025657342,
+        "replay_groups": 74,
+        "rmse": 5.851123237864408,
+        "uniform": 4.271446168912149,
+        "warm_ms": 1.3393125045695342,
+        "worst_gpu_mae": 3.4248174102033166
+      }
+    },
+    "C": {
+      "artifact": {
+        "bytes": 174264,
+        "checksum": "2551ee4f508eb21cb1d61bc21b6bd8e7464682abbeecbc2473ba0ca49d3fc8e2",
+        "code": "5523698c275f8f0404a4abfb009fa190df299a634d2409f2a80a30a0d16089c3",
+        "contract": "gavel.solo_over_packed.v1",
+        "dataset": "873ebc173c619cc5bd3fdc337c045f6ad8edda70c68f6fc7edc54581df8fed3b",
+        "days": 0,
+        "family": "C",
+        "grid": {
+          "A": [
+            1,
+            10
+          ],
+          "B": [
+            7,
+            15
+          ],
+          "C": [
+            32,
+            64
+          ],
+          "D": [
+            0.01,
+            0.1
+          ]
+        },
+        "period": 0,
+        "runtime": {
+          "joblib": "1.6.0",
+          "lightgbm": "4.6.0",
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "python": "3.12.16",
+          "scikit-learn": "1.6.1",
+          "scipy": "1.18.1",
+          "torch": "2.15.0+cpu"
+        },
+        "source": "4b5acfe389951edf734df26caf5bbaacbbba2df60e340758c4ed220cd65f963c",
+        "version": "d8f24565fc7656ff5ae1bcb450f13e5cee37f630659f3577d6e89c4a78875502"
+      },
+      "param": 64,
+      "score": 0.9732341856295325,
+      "test": {
+        "chosen": 2.7144605593883893,
+        "log_mae": 0.11577084082432161,
+        "mae": 1.3044299068530036,
+        "p95_error": 4.408892199029067,
+        "regret": 0.21451115977359336,
+        "replay_groups": 66,
+        "rmse": 6.0837628536654105,
+        "uniform": 4.567376721950886,
+        "warm_ms": 2.1741460004705004,
+        "worst_gpu_mae": 3.368873776095285
+      },
+      "trials": [
+        {
+          "param": 32,
+          "score": 1.3409144311555954,
+          "validation": {
+            "chosen": 3.0732296446899956,
+            "log_mae": 0.13112768319985846,
+            "mae": 0.6138555926301674,
+            "p95_error": 1.5149432849807276,
+            "regret": 0.15092113279193073,
+            "replay_groups": 74,
+            "rmse": 3.0188532310285954,
+            "uniform": 4.271446168912149,
+            "warm_ms": 3.5189380068914033,
+            "worst_gpu_mae": 1.3657452436867594
+          }
+        },
+        {
+          "param": 64,
+          "score": 0.9732341856295325,
+          "validation": {
+            "chosen": 3.032223639588854,
+            "log_mae": 0.09812486965587017,
+            "mae": 0.4575384797232666,
+            "p95_error": 1.0322034068830892,
+            "regret": 0.10991512769078929,
+            "replay_groups": 74,
+            "rmse": 2.5533850932275755,
+            "uniform": 4.271446168912149,
+            "warm_ms": 3.5240830038674176,
+            "worst_gpu_mae": 0.9966994841942932
+          }
+        }
+      ],
+      "validation": {
+        "chosen": 3.032223639588854,
+        "log_mae": 0.09812486965587017,
+        "mae": 0.4575384797232666,
+        "p95_error": 1.0322034068830892,
+        "regret": 0.10991512769078929,
+        "replay_groups": 74,
+        "rmse": 2.5533850932275755,
+        "uniform": 4.271446168912149,
+        "warm_ms": 3.4347709952271543,
+        "worst_gpu_mae": 0.9966994841942932
+      }
+    },
+    "D": {
+      "artifact": {
+        "bytes": 4975658,
+        "checksum": "c67f2788223b4e671cbdeffc9efea6d976065a5194b26461bebc81895bac2a90",
+        "code": "5523698c275f8f0404a4abfb009fa190df299a634d2409f2a80a30a0d16089c3",
+        "contract": "gavel.solo_over_packed.v1",
+        "dataset": "873ebc173c619cc5bd3fdc337c045f6ad8edda70c68f6fc7edc54581df8fed3b",
+        "days": 0,
+        "family": "D",
+        "grid": {
+          "A": [
+            1,
+            10
+          ],
+          "B": [
+            7,
+            15
+          ],
+          "C": [
+            32,
+            64
+          ],
+          "D": [
+            0.01,
+            0.1
+          ]
+        },
+        "period": 0,
+        "runtime": {
+          "joblib": "1.6.0",
+          "lightgbm": "4.6.0",
+          "numpy": "2.5.5",
+          "pandas": "3.1.2",
+          "python": "3.12.16",
+          "scikit-learn": "1.6.1",
+          "scipy": "1.18.1",
+          "torch": "2.15.0+cpu"
+        },
+        "source": "4b5acfe389951edf734df26caf5bbaacbbba2df60e340758c4ed220cd65f963c",
+        "version": "d8f24565fc7656ff5ae1bcb450f13e5cee37f630659f3577d6e89c4a78875502"
+      },
+      "param": 0.01,
+      "score": 2.3615457646492017,
+      "test": {
+        "chosen": 3.258115901160172,
+        "log_mae": 0.14933451285459579,
+        "mae": 1.8397209256827673,
+        "p95_error": 3.9082283851661495,
+        "regret": 0.7581665015453765,
+        "replay_groups": 66,
+        "rmse": 8.882072138175946,
+        "uniform": 4.567376721950886,
+        "warm_ms": 2.4829374960972928,
+        "worst_gpu_mae": 4.9383576695807285
+      },
+      "trials": [
+        {
+          "param": 0.01,
+          "score": 2.3615457646492017,
+          "validation": {
+            "chosen": 3.3579622349366676,
+            "log_mae": 0.1347433449951195,
+            "mae": 0.9593077756481708,
+            "p95_error": 2.309120633494847,
+            "regret": 0.4356537230386028,
+            "replay_groups": 74,
+            "rmse": 4.268471237951381,
+            "uniform": 4.271446168912149,
+            "warm_ms": 1.6328750061802566,
+            "worst_gpu_mae": 2.523800696317295
+          }
+        },
+        {
+          "param": 0.1,
+          "score": 2.461590454287353,
+          "validation": {
+            "chosen": 3.3439932999629933,
+            "log_mae": 0.1518099272622357,
+            "mae": 1.0512561414801636,
+            "p95_error": 2.2151283651247873,
+            "regret": 0.42168478806492804,
+            "replay_groups": 74,
+            "rmse": 4.835721402393056,
+            "uniform": 4.271446168912149,
+            "warm_ms": 1.6072084981715307,
+            "worst_gpu_mae": 2.7281192585865184
+          }
+        }
+      ],
+      "validation": {
+        "chosen": 3.3579622349366676,
+        "log_mae": 0.1347433449951195,
+        "mae": 0.9593077756481708,
+        "p95_error": 2.309120633494847,
+        "regret": 0.4356537230386028,
+        "replay_groups": 74,
+        "rmse": 4.268471237951381,
+        "uniform": 4.271446168912149,
+        "warm_ms": 1.5306040077120997,
+        "worst_gpu_mae": 2.523800696317295
+      }
+    }
+  },
+  "peak_rss_bytes": 564166656,
+  "rationale": "Beat train median MAE and uniform replay on validation, warm <50 ms, <64 MB. Minimize MAE + .2(worst GPU MAE + p95 error) + regret.",
+  "scheduler": {
+    "contract": "gavel.solo_over_packed.v1",
+    "fallback": false,
+    "family": "C",
+    "latency_ms": 12.597875000210479,
+    "node": "1",
+    "placement_performed": false,
+    "predictions": {
+      "0": 2.042992353439331,
+      "1": 2.0017151832580566
+    },
+    "version": "d8f24565fc7656ff5ae1bcb450f13e5cee37f630659f3577d6e89c4a78875502"
+  },
+  "seconds": 5.827778959996067,
+  "selected": "C",
+  "simulation": {
+    "records": 21,
+    "simulated_medians_ms": [
+      11.3332,
+      14.9044,
+      22.9949
+    ],
+    "training": false,
+    "version": "589eb4d6ed10e60e8e94084fa637f0aab0724d99d4ab86412bbc6f64b0b4728c"
+  },
+  "stage": "pipeline",
+  "status": "ok",
+  "tests": {
+    "exit": 0,
+    "output": "test_checksum (test_physical.PhysicalTests.test_checksum) ... ok\ntest_fallback (test_physical.PhysicalTests.test_fallback) ... ok\ntest_invalid_measurement (test_physical.PhysicalTests.test_invalid_measurement) ... ok\ntest_partition (test_physical.PhysicalTests.test_partition) ... ok\ntest_roundtrip (test_physical.PhysicalTests.test_roundtrip) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 1.170s\n\nOK\n"
+  },
+  "timestamp": "2026-12-16T18:00:34.917291+00:00",
+  "training": "trained",
+  "validation_baseline": 2.03664029110972,
+  "version": "d8f24565fc7656ff5ae1bcb450f13e5cee37f630659f3577d6e89c4a78875502",
+  "warnings": []
+}

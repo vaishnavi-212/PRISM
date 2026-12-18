@@ -1,5 +1,17 @@
 # PRISM
 
+## Live simulator
+
+The [local dashboard](http://localhost:8080/) and [animated simulator](http://127.0.0.1:8081/) share a simulation. The sign-in page, Overview and Live scheduler include the shared controls. Both views can pause automatic arrivals, change the interval (1, 3 or 6 seconds) and inject a chosen workload at 10–100% load even while paused. A manual injection advances one simulation step. All local tabs share changes. Restarting the service resets the history. The original authenticated pod form and Kubernetes placement remain separate. Rebuild the dashboard with `docker compose up -d --build web` when installing these changes.
+
+Run `make live` with Docker Desktop and open [the simulator](http://127.0.0.1:8081/). It starts with 12 placements and continues every three seconds even with the browser closed. The local service requires no login or manual uploads. It cycles through seven workloads, rotates stressors, retires pods and selects a feasible node by projected resource pressure. The independent panel replays held-out Gavel candidates through the approved GPU model. Simulation never feeds training. Stop just this service with `docker compose -f compose.live.yml stop`.
+
+## Automated physical benchmark pipeline
+
+Run `make pipeline` after installing the backend dependencies, or `make pipeline-docker` with Docker Compose. The pipeline verifies Stanford Gavel physical profiles, trains or reuses four GPU slowdown models, evaluates held-out job pairs, tests fallback and publishes a read-only candidate ranker. See the [runbook and source audit](docs/physical.md) and [recorded container run](docs/physical-run.json).
+
+The Kubernetes P99 extender and the simulation demo below use separate model registries. A successful physical benchmark run does not activate a P99 checkpoint.
+
 **Predictive Interference-aware Scheduling for Multi-tenant clusters**: workload interference prediction and interference-aware scheduling for Kubernetes.
 
 ![Overview page](docs/screenshots/overview.png)
@@ -232,7 +244,7 @@ A typical session in the dashboard (`http://localhost:8080`, log in as researche
 1. **Workloads** → *Probe all without fingerprint*. Each workload gets a fingerprint (usage plus micro-stressor sensitivities).
 2. **Experiments** → choose targets, neighbour mixes, load levels and nodes → *Create* → *Start*. Progress updates live. You can pause, resume or cancel, and a resumed campaign skips runs that are already done.
 3. **Datasets** → select the experiment → *Build dataset*. This writes an immutable Parquet version to S3 (downloadable through a presigned link).
-4. **Models** → *Train all four* → compare the leaderboard on *leave one application out*, *leave one node out* and *random split* → open a model to see predicted vs. measured values and per-fold metrics → *Activate*. The predictor picks the new model up without a restart.
+4. **Kubernetes measurements only.** Simulator and unversioned legacy datasets are rejected for P99 training. For the standalone GPU benchmark use `make pipeline`. With a freshly built Kubernetes dataset, **Models** → *Train all four* → compare the leaderboard on *leave one application out*, *leave one node out* and *random split* → open a model to see predicted vs. measured values and per-fold metrics → *Activate*. The predictor picks the new model up without a restart.
 5. **Live scheduler** → submit pods with `prism-scheduler` or `default-scheduler`, use *Explain scores* to see each node's own slowdown, harm to existing pods and the biggest feature contributions, then compare the scheduler's score breakdown.
 6. **Decisions** shows every extender call with the measured outcome. **Online A/B** compares both schedulers on the same arrival sequences. **Admin** manages users and shows the audit log.
 
