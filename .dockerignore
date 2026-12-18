@@ -6,3 +6,5 @@ web/dist
 infra
 docs
 **/__pycache__
+.prism
+.prism-docker

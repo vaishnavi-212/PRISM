@@ -12,3 +12,5 @@ docs/screenshots/*.tmp.png
 
 .DS_Store
 *.tsbuildinfo
+/.prism/
+/.prism-docker/
