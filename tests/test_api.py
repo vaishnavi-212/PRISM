@@ -153,7 +153,9 @@ def test_evaluations_and_leaderboard(client, viewer_h, trained):
     assert len(det["folds"]) == 4 and len(det["scatter"]) > 10
 
 
-def test_only_one_active_model(client, researcher_h, trained):
+def test_only_one_active_model(client, researcher_h, trained, monkeypatch):
+    # Same isolated simulation fixture as conftest.trained.
+    monkeypatch.setattr("prism_core.training_source.BACKEND", "sim")
     ds = trained["dataset"]
     m2 = client.post(f"{API}/models/train", json={"family": "A", "dataset_id": ds["id"], "protocols": ["random"]}, headers=researcher_h).json()
     run_once()

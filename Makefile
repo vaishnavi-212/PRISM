@@ -42,3 +42,22 @@ manifests:          ## regenerate deploy/k8s service manifests
 
 clean:
 	rm -rf .run web/dist
+
+PYTHON ?= python3
+.PHONY: pipeline dataset train evaluate inference
+pipeline dataset train evaluate inference:
+	PYTHONPATH=src $(PYTHON) -m prism_ml.physical.pipeline $@ $(if $(INPUT),--input "$(INPUT)")
+
+.PHONY: pipeline-docker pipeline-watch
+pipeline-docker:
+	mkdir -p .prism-docker
+	PRISM_UID=$$(id -u) PRISM_GID=$$(id -g) docker compose -f docker-compose.yml -f compose.physical.yml run --build --rm --no-deps physical
+
+POLL_SECONDS ?= 86400
+pipeline-watch:
+	@while true; do $(MAKE) pipeline || echo 'Pipeline failed, see reports' >&2; sleep $(POLL_SECONDS) || exit 1; done
+
+.PHONY: live
+live:
+	$(MAKE) pipeline-docker
+	PRISM_UID=$$(id -u) PRISM_GID=$$(id -g) docker compose -f compose.live.yml up -d --wait --force-recreate

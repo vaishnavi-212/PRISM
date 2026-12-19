@@ -1,3 +1,4 @@
+import ExternalDataset from "../components/ExternalDataset";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Database, Download, HardDrive, Layers, Plus } from "lucide-react";
@@ -47,6 +48,8 @@ export default function Datasets() {
       <PageHeader title="Datasets" icon={<Database size={20} />}
         subtitle="A dataset version freezes a set of runs, with the fingerprints in use at that moment, into Parquet in object storage. Versions never change, so every model traces back to exactly the data it saw." />
 
+      {can.write(user) && <ExternalDataset onImported={() => { qc.invalidateQueries({ queryKey: ["datasets"] }); }} />}
+
       {can.write(user) && (
         <Card title="Freeze a new version" subtitle="Pick the experiments whose runs go in" icon={<Plus size={17} />}>
           {usable.length === 0 ? <p className="text-muted">No experiment has finished runs yet.</p> : (
@@ -76,6 +79,7 @@ export default function Datasets() {
                   </div>
                   <StatusTag s={d.status} />
                 </div>
+                {s.source && <div className="text-[12px] text-muted">External source: {s.source}</div>}
                 {s.error && <div className="text-[12px] text-bad">{s.error}</div>}
                 {s.histogram && <div><div className="mb-1 text-[11.5px] text-muted">Slowdown distribution</div><MiniHist counts={s.histogram} /></div>}
                 <div className="grid grid-cols-3 gap-2 text-center">
@@ -87,6 +91,7 @@ export default function Datasets() {
                 <div className="mt-auto flex items-center justify-between gap-2 border-t border-line-2 pt-3">
                   <span className="truncate font-mono text-[11px] text-faint" title={d.s3_uri ?? ""}>{d.s3_uri ?? "—"}</span>
                   {d.status === "ready" && <button className="btn btn-sm" onClick={() => download(d.id)}><Download size={13} />Parquet</button>}
+                  {d.status === "ready" && can.write(user) && <button className="btn btn-sm" onClick={() => { localStorage.setItem("prism.activeDataset", d.id); toast.ok(`Selected ${d.version} for Live Scheduler`); }}>Activate for scheduler</button>}
                 </div>
               </div>
             );

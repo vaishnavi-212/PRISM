@@ -1,3 +1,4 @@
+import { SimulatorLink } from "./LiveLab";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -115,6 +116,7 @@ export default function Layout() {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <SimulatorLink />
             {simulated && <span className="tag tag-warn max-md:hidden" title="The cluster is the built-in simulator. On AWS the same pages show the real k3s nodes."><Cpu size={12} />simulated cluster</span>}
             <span className={`tag ${model ? "tag-accent" : ""} max-sm:hidden`} title="Model currently used by the scheduler extender">
               <BrainCircuit size={12} />{model ? `model ${model.family} · ${model.name} #${model.version}` : info.data?.error ? "predictor offline" : "no active model"}

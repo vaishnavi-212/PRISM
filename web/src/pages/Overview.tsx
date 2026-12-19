@@ -1,3 +1,4 @@
+import LiveLab from "../components/LiveLab";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -91,6 +92,7 @@ export default function Overview() {
 
   return (
     <div className="space-y-5">
+      <LiveLab />
       <PageHeader title="Overview" icon={<LayoutDashboard size={20} />}
         subtitle="How the cluster, the active model and the scheduler are doing right now."
         actions={<Link to="/scheduler" className="btn btn-primary">Open live scheduler <ArrowRight size={15} /></Link>} />

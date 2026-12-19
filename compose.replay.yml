@@ -1,0 +1,7 @@
+# Optional local live-scheduler replay. Worker experiments stay synthetic.
+services:
+  simcluster:
+    environment:
+      PRISM_REPLAY_CSV: /replay/measurements.csv
+    volumes:
+      - ./data/replay.csv:/replay/measurements.csv:ro

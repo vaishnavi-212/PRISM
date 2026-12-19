@@ -28,14 +28,16 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
+from prism_core.dataset_schedule import costs
+
 from .engine import NODE_TYPES, Simulator
+from .scoring import MAX_NODE_SCORE, default_scores
 
 log = logging.getLogger("prism.simcluster")
 
 PRISM_SCHEDULER = "prism-scheduler"
 EXTENDER_WEIGHT = 5
 MAX_EXTENDER_PRIORITY = 10
-MAX_NODE_SCORE = 100
 
 
 def parse_nodes(spec: str) -> list[dict]:
@@ -47,6 +49,7 @@ def parse_nodes(spec: str) -> list[dict]:
 
 
 class PodIn(BaseModel):
+    dataset: dict | None = None
     name: str | None = Field(default=None, max_length=200)
     workload: str
     load_frac: float = Field(default=0.6, ge=0.05, le=1.0)
@@ -99,9 +102,7 @@ class Cluster:
             v = self.node_view(n)
             cpu_f = (v["requested"]["cpu"] + req["cpu"]) / v["allocatable"]["cpu"]
             mem_f = (v["requested"]["mem_mb"] + req["mem_mb"]) / v["allocatable"]["mem_mb"]
-            least = ((1 - cpu_f) + (1 - mem_f)) / 2 * MAX_NODE_SCORE
-            balanced = (1 - abs(cpu_f - mem_f)) * MAX_NODE_SCORE
-            out[n] = {"NodeResourcesFit": round(least, 2), "NodeResourcesBalancedAllocation": round(balanced, 2)}
+            out[n] = default_scores(cpu_f, mem_f)
         return out
 
     def _extender(self, pod: dict, nodes: list[str]) -> tuple[dict[str, int], str | None]:
@@ -138,6 +139,17 @@ class Cluster:
                 pod["reason"] = "Insufficient cpu or memory on every node"
                 return pod
             scores = self._default_scores(feasible, req)
+            if body.dataset and body.scheduler_name == PRISM_SCHEDULER:
+                try:
+                    ratios = costs(body.dataset['rows'], body.workload, body.load_frac,
+                                   {n:self.nodes[n] for n in feasible}, list(self.pods.values()), body.dataset.get('category'))
+                except ValueError as exc:
+                    raise HTTPException(422, str(exc)) from exc
+                best = min(feasible, key=lambda n: (ratios[n], -sum(scores[n].values()), n))
+                pod.update(node=best, status='Running', dataset_costs=ratios, dataset_version=body.dataset['version'],
+                           note='Dataset-backed simulated placement', schedule_ms=round((time.perf_counter()-t0)*1000,2))
+                self.pods[name] = pod
+                return pod
         # The extender is called without holding the lock: it reads /nodes and /pods back
         # from this service, which would otherwise wait for the lock until its 1 s timeout.
         ext, note = ({}, None)

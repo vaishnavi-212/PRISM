@@ -1,8 +1,9 @@
+import LiveLab from "../components/LiveLab";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Filter, Lightbulb, Play, RotateCcw, Server, Sigma, Trash2, Workflow, Zap } from "lucide-react";
 import { api, can } from "../api/client";
-import type { Candidate, NodeView, Pod, Workload } from "../api/types";
+import type { Candidate, Dataset, NodeView, Pod, Workload } from "../api/types";
 import { Card, Chart, Empty, PageHeader, Query, Ring, axis, fmt, slowColor, tooltip, useConfirm, useToast } from "../components/ui";
 import { useAuth } from "../hooks/useAuth";
 
@@ -85,6 +86,12 @@ export default function Scheduler() {
   const nodes = useQuery({ queryKey: ["nodes"], queryFn: () => api.get<{ simulated: boolean; backend: string; nodes: NodeView[] }>("/cluster/nodes"), refetchInterval: 5000 });
   const wls = useQuery({ queryKey: ["workloads"], queryFn: () => api.get<Workload[]>("/workloads") });
   const [form, setForm] = useState({ workload: "redis", load_frac: 0.6, scheduler: "prism-scheduler" });
+  const datasets = useQuery({queryKey:["datasets"], queryFn:()=>api.get<Dataset[]>("/datasets")});
+  const [datasetId,setDatasetId] = useState(()=>localStorage.getItem("prism.activeDataset") || "");
+  const [category,setCategory] = useState("");
+  const selected = datasets.data?.find(d=>d.id===datasetId);
+  const proxy = selected?.stats?.origin === "sdcbench_proxy";
+  const datasetMode = !!datasetId && form.scheduler === "prism-scheduler";
   const [last, setLast] = useState<Pod | null>(null);
   const [step, setStep] = useState(-1);
   const [explain, setExplain] = useState<{ candidates: Candidate[]; reason: string | null } | null>(null);
@@ -95,7 +102,7 @@ export default function Scheduler() {
     return () => clearTimeout(t);
   }, [step, last]);
   const submit = useMutation({
-    mutationFn: () => { setLast(null); setStep(0); return api.post<Pod>("/cluster/pods", form); },
+    mutationFn: () => { setLast(null); setStep(0); return api.post<Pod>("/cluster/pods", {...form, dataset_id: datasetId || null, category: category || null}); },
     onSuccess: (p) => { setLast(p); refresh(); toast.ok(p.status === "Running" ? `${p.name} placed on ${p.node}` : `${p.name} pending: ${p.reason}`); },
     onError: (e) => { setStep(-1); toast.err(e); },
   });
@@ -108,6 +115,7 @@ export default function Scheduler() {
 
   return (
     <div className="space-y-5">
+      <LiveLab />
       {toast.node}{confirm.node}
       <PageHeader title="Live scheduler" icon={<Workflow size={20} />}
         subtitle="Create a pod and watch how kube-scheduler and the PRISM extender pick its node. Compare with schedulerName default-scheduler to see the difference."
@@ -115,6 +123,11 @@ export default function Scheduler() {
 
       {can.write(user) && (
         <Card title="Submit a pod" icon={<Zap size={17} />}>
+          <div className="space-y-2 mb-4">
+            <label className="label">Scheduling dataset<select className="input" value={datasetId} onChange={e=>{setDatasetId(e.target.value);setCategory("");setExplain(null);localStorage.setItem("prism.activeDataset",e.target.value);}}><option value="">Original PRISM ML scheduler</option>{(datasets.data ?? []).filter(d=>d.status==="ready").map(d=><option key={d.id} value={d.id}>{d.version}</option>)}</select></label>
+            {datasetMode && <p>Local simulation: resource filter, then lowest measured ratio. Missing coverage blocks placement. Default scheduler ignores this selection.</p>}
+            {datasetMode && proxy && <label className="label">Assumed SDCBench category (lower mean assumed better; not verified workload mapping)<select className="input" value={category} onChange={e=>setCategory(e.target.value)}><option value="">Select category</option>{selected?.stats.categories.map((c:string)=><option key={c}>{c}</option>)}</select>Use load 0.10, 0.50 or 1.00. Empty node = solo; occupied node = co.</label>}
+          </div>
           <form className="grid grid-cols-[1.4fr_1fr_1fr_auto] gap-3 max-lg:grid-cols-2 max-sm:grid-cols-1" onSubmit={(e) => { e.preventDefault(); submit.mutate(); }}>
             <div><label className="label">Workload</label><select className="input" value={form.workload} onChange={(e) => setForm({ ...form, workload: e.target.value })}>
               <optgroup label="Latency-sensitive targets">{targets.map((w) => <option key={w.id} value={w.name}>{w.name}</option>)}</optgroup>
@@ -123,8 +136,8 @@ export default function Scheduler() {
               <input className="mt-2.5 w-full accent-[var(--accent)]" type="range" min={0.05} max={1} step={0.05} value={form.load_frac} disabled={isNb} onChange={(e) => setForm({ ...form, load_frac: Number(e.target.value) })} /></div>
             <div><label className="label">schedulerName</label><select className="input" value={form.scheduler} onChange={(e) => setForm({ ...form, scheduler: e.target.value })}><option>prism-scheduler</option><option>default-scheduler</option></select></div>
             <div className="flex items-end gap-2 max-lg:col-span-2 max-sm:col-span-1">
-              <button className="btn btn-primary" disabled={submit.isPending}><Play size={14} />Create pod</button>
-              <button type="button" className="btn" onClick={() => ex.mutate()} disabled={ex.isPending}><Lightbulb size={14} />Explain scores</button>
+              <button className="btn btn-primary" disabled={submit.isPending || (datasetMode && (!selected || (proxy && !category) || nodes.data?.simulated !== true))}><Play size={14} />Create pod</button>
+              <button type="button" className="btn" onClick={() => ex.mutate()} disabled={ex.isPending || datasetMode}><Lightbulb size={14} />Explain scores</button>
               <button type="button" className="btn btn-danger" title="Reset cluster" onClick={async () => { if (await confirm.ask("Delete every pod on the simulated cluster?")) reset.mutate(); }}><RotateCcw size={14} /><span className="max-xl:hidden">Reset cluster</span></button>
             </div>
           </form>
@@ -132,6 +145,7 @@ export default function Scheduler() {
         </Card>
       )}
 
+      {last?.dataset_costs && <Card title={`Dataset placement: ${last.dataset_version}`} subtitle="Lower ratio wins among resource-feasible nodes. Not an ML prediction.">{Object.entries(last.dataset_costs).map(([n,c])=><p key={n}>{n}: {c.toFixed(3)}× {n===last.node ? "— pod placed here" : ""}</p>)}</Card>}
       {(last?.scores || explain) && (
         <div className="grid grid-cols-2 gap-4 max-xl:grid-cols-1">
           {last?.scores && (

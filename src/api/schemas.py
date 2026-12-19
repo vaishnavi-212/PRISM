@@ -191,6 +191,8 @@ class DecisionOut(BaseModel):
 
 
 class PodIn(BaseModel):
+    dataset_id: uuid.UUID | None = None
+    category: str | None = None
     workload: str = Field(max_length=120)
     load_frac: float = Field(default=0.6, ge=0.05, le=1.0)
     scheduler: Literal["prism-scheduler", "default-scheduler"] = "prism-scheduler"
